@@ -10,6 +10,7 @@ import { getPriorityLabels } from "../utils/priority-config.ts";
 import { getProjectValues } from "../utils/project-config.ts";
 import { BACKLOG_CWD_ENV } from "../utils/runtime-cwd.ts";
 import { getTaskTypeValues } from "../utils/task-type-config.ts";
+import { withTriageStatus } from "../utils/terminal-status.ts";
 
 export interface HelpField {
 	name: string;
@@ -227,7 +228,7 @@ export function getCliStatusValues(options?: { includeDraft?: boolean }): string
 		}
 	}
 
-	const normalizedStatuses = normalizeStatusValues(configuredStatuses);
+	const normalizedStatuses = withTriageStatus(normalizeStatusValues(configuredStatuses));
 	return options?.includeDraft ? includeDraftStatus(normalizedStatuses) : normalizedStatuses;
 }
 

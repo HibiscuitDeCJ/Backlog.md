@@ -121,6 +121,6 @@ describe("CLI exclude-status filtering", () => {
 		const output = result.stdout.toString() + result.stderr.toString();
 
 		expect(result.exitCode).toBe(1);
-		expect(output).toContain("Invalid exclude-status: Blocked. Valid statuses are: To Do, In Progress, Done");
+		expect(output).toContain("Invalid exclude-status: Blocked. Valid statuses are: Triage, To Do, In Progress, Done");
 	});
 });

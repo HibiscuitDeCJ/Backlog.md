@@ -1078,8 +1078,8 @@ describe("MCP task tools (MVP)", () => {
 		const configuredStatuses =
 			config.statuses && config.statuses.length > 0 ? [...config.statuses] : Array.from(DEFAULT_STATUSES);
 		const normalizedStatuses = configuredStatuses.map((status) => status.trim());
-		const hasDraft = normalizedStatuses.some((status) => status.toLowerCase() === "draft");
-		const expectedStatuses = hasDraft ? normalizedStatuses : ["Draft", ...normalizedStatuses];
+		// Draft and Triage are built in, so they are offered without being configured.
+		const expectedStatuses = ["Draft", "Triage", ...normalizedStatuses];
 		const tools = await mcpServer.testInterface.listTools();
 		const toolByName = new Map(tools.tools.map((tool) => [tool.name, tool]));
 

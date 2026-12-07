@@ -143,7 +143,13 @@ import {
 } from "./utils/project-config.ts";
 import { type ReadOutputMode, type ReadOutputOptions, resolveReadOutputMode } from "./utils/read-output-mode.ts";
 import { BACKLOG_CWD_ENV, resolveRuntimeCwd } from "./utils/runtime-cwd.ts";
-import { formatValidStatuses, getCanonicalStatus, getCanonicalStatuses, getValidStatuses } from "./utils/status.ts";
+import {
+	formatValidStatuses,
+	getCanonicalStatus,
+	getCanonicalStatuses,
+	getTaskStatuses,
+	getValidStatuses,
+} from "./utils/status.ts";
 import {
 	type DependencyDefects,
 	findDependencyDefects,
@@ -3143,7 +3149,7 @@ type EditCommandTarget = {
 const taskEditTarget: EditCommandTarget = {
 	label: "Task",
 	pluralLabel: "tasks",
-	statuses: (core) => getValidStatuses(core),
+	statuses: (core) => getTaskStatuses(core),
 	resolve: (core, id) => core.loadTaskById(id, { includeCrossBranch: false }),
 	listCandidates: (core) => core.queryTasks({ includeCrossBranch: false }),
 	selectionValue: (candidate) => candidate.id,
@@ -4500,12 +4506,13 @@ draftCmd
 draftCmd
 	.command("promote <taskId>")
 	.description("promote draft to task")
-	.action(async (taskId: string) => {
+	.option("-s, --status <status>", "status the new task starts in, for example Triage (default: the default status)")
+	.action(async (taskId: string, options: { status?: string }) => {
 		const cwd = await requireProjectRoot();
 		const core = new Core(cwd);
 		try {
 			// Same as archive: the argument selects the file, so it must not be re-resolved by ID.
-			if (await core.promoteDraft(taskId)) {
+			if (await core.promoteDraft(taskId, undefined, options.status)) {
 				console.log(`Promoted draft ${normalizeId(taskId, DRAFT_PREFIX)}`);
 			} else {
 				console.error(`Draft ${taskId} not found.`);

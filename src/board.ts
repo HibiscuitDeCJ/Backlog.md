@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
+import { TRIAGE_STATUS } from "./constants/index.ts";
 import type { Milestone, Task } from "./types/index.ts";
 import { formatUtcTimestamp, parseStoredUtcDate } from "./utils/utc-timestamp.ts";
 
@@ -41,6 +42,8 @@ export function buildKanbanStatusGroups(
 		const raw = (task.status ?? "").trim();
 		if (!raw) continue;
 		const canonical = canonicalByLower.get(raw.toLowerCase()) ?? raw;
+		// Triage holds work the project has not accepted yet, so it only becomes a column when configured.
+		if (!groupedTasks.has(canonical) && canonical.toLowerCase() === TRIAGE_STATUS.toLowerCase()) continue;
 		if (!groupedTasks.has(canonical)) {
 			groupedTasks.set(canonical, []);
 		}

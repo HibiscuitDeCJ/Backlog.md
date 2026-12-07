@@ -58,6 +58,16 @@ describe("getTaskReadiness", () => {
 		expect(readiness.missingDependencies).toEqual([]);
 	});
 
+	it("never returns ready for Triage, even where a project configures it as the first status", () => {
+		const builtIn = makeTask("BACK-1", "Triage");
+		expect(readinessOf(builtIn, [builtIn]).isReady).toBe(false);
+
+		const configured = makeTask("BACK-2", "triage");
+		const readiness = readinessOf(configured, [configured], ["Triage", "To Do", "Done"]);
+		expect(readiness.isReady).toBe(false);
+		expect(readiness.isBlocked).toBe(false);
+	});
+
 	it("returns ready when all dependencies are in terminal status", () => {
 		const dep = makeTask("BACK-1", "Done");
 		const task = makeTask("BACK-2", "To Do", ["BACK-1"]);

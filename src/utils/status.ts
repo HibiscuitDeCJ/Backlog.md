@@ -1,6 +1,7 @@
 import { DEFAULT_STATUSES } from "../constants/index.ts";
 import { type Core, createRuntimeCore } from "../core/backlog.ts";
 import { resolveConfiguredStatuses } from "./status-filter.ts";
+import { withTriageStatus } from "./terminal-status.ts";
 
 type StatusConfigReader = Pick<Core, "filesystem">;
 
@@ -14,8 +15,15 @@ export async function getValidStatuses(core?: StatusConfigReader): Promise<strin
 }
 
 /**
+ * Load the statuses a task can take, including the built-in Triage status.
+ */
+export async function getTaskStatuses(core?: StatusConfigReader): Promise<string[]> {
+	return withTriageStatus(await getValidStatuses(core));
+}
+
+/**
  * Find the canonical status (matching config casing) for a given input.
- * Loads configured statuses and matches case-insensitively and space-insensitively.
+ * Matches the statuses a task can take case-insensitively and space-insensitively.
  * `allowedStatuses` narrows the match set (e.g. drafts, which only accept Draft).
  * Returns the canonical value or null if no match is found.
  *
@@ -30,7 +38,7 @@ export async function getCanonicalStatus(
 	allowedStatuses?: string[],
 ): Promise<string | null> {
 	if (!input) return null;
-	const statuses = allowedStatuses ?? (await getValidStatuses(core));
+	const statuses = allowedStatuses ?? (await getTaskStatuses(core));
 	// Normalize: lowercase, trim, and remove all whitespace
 	const normalized = String(input).trim().toLowerCase().replace(/\s+/g, "");
 	if (!normalized) return null;
@@ -47,8 +55,8 @@ export async function getCanonicalStatuses(
 	core?: StatusConfigReader,
 	options: { extraStatuses?: readonly string[] } = {},
 ): Promise<{ values: string[]; invalid: string[]; validStatuses: string[] }> {
-	const configuredStatuses = await getValidStatuses(core);
-	return resolveConfiguredStatuses(inputs, [...(options.extraStatuses ?? []), ...configuredStatuses]);
+	const taskStatuses = await getTaskStatuses(core);
+	return resolveConfiguredStatuses(inputs, [...(options.extraStatuses ?? []), ...taskStatuses]);
 }
 
 /**

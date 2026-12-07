@@ -24,7 +24,7 @@ Running `backlog config` with no arguments launches the interactive advanced wiz
 | `defaultAssignee` | Assignees for new tasks created without `-a` | `[]`             |
 | `defaultStatus`   | First column       | `To Do`                       |
 | `definition_of_done` | Default DoD checklist items for new tasks | `(not set)` |
-| `statuses`        | Board columns      | `[To Do, In Progress, Done]`  |
+| `statuses`        | Board columns; the built-in Draft and Triage statuses are not listed | `[To Do, In Progress, Done]`  |
 | `decision_statuses` | Allowed decision statuses, in project order | `[proposed, accepted, rejected, superseded]` |
 | `priorities`      | Ordered task priority labels | `[High, Medium, Low]` |
 | `projects`        | Allowed project values for monorepo backlogs | `(not set)` |

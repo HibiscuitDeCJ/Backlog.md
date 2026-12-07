@@ -8,6 +8,7 @@ import { getPriorityOptions, normalizePriorityValue } from "../utils/priority-co
 import { getProjectValues, resolveProjectValue } from "../utils/project-config.ts";
 import { normalizeStringList } from "../utils/task-builders.ts";
 import { getTaskTypeValues, resolveTaskTypeValue } from "../utils/task-type-config.ts";
+import { withTriageStatus } from "../utils/terminal-status.ts";
 
 interface TaskWizardValues {
 	title: string;
@@ -141,7 +142,8 @@ function buildStatusPromptValues(params: { statuses: string[]; mode: "create" | 
 	const configuredStatuses = normalizeStringList(params.statuses.map((status) => status.trim())) ?? [];
 	const baseStatuses = configuredStatuses.length > 0 ? configuredStatuses : [...DEFAULT_STATUSES];
 	const hasDraftStatus = baseStatuses.some((status) => normalizeStatusKey(status) === normalizeStatusKey("Draft"));
-	const selectableStatuses = hasDraftStatus ? baseStatuses : ["Draft", ...baseStatuses];
+	const taskStatuses = withTriageStatus(baseStatuses);
+	const selectableStatuses = hasDraftStatus ? taskStatuses : ["Draft", ...taskStatuses];
 	const options: PromptChoice[] = selectableStatuses.map((status) => ({
 		label: status,
 		value: status,

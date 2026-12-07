@@ -1,4 +1,5 @@
 import { getPriorityRank } from "./priority-config.ts";
+import { withTriageStatus } from "./terminal-status.ts";
 
 /**
  * Parse a task ID into its numeric components for proper sorting.
@@ -194,18 +195,19 @@ export function sortTasks<T extends SortableTask>(
  * Splits an ordered task list into the sections the plain, MCP, TUI and browser lists show it in.
  *
  * A list with an explicit `priority` sort is flat: one section whose status is null. Every other
- * order, the default included, has one section per status: configured statuses first, then any
- * other status, each section keeping the order of `tasks`.
+ * order, the default included, has one section per status: the built-in Triage status first, then the
+ * configured statuses, then any other status, each section keeping the order of `tasks`.
  */
 export function sectionTasks<T extends { status: string }>(
 	tasks: T[],
 	sortField: string | undefined,
-	statuses: string[],
+	configuredStatuses: string[],
 ): Array<{ status: string | null; tasks: T[] }> {
 	if (sortField?.toLowerCase() === "priority") {
 		return [{ status: null, tasks }];
 	}
 
+	const statuses = withTriageStatus(configuredStatuses);
 	const canonicalByLower = new Map<string, string>();
 	for (const status of statuses) {
 		canonicalByLower.set(status.toLowerCase(), status);

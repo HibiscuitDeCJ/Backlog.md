@@ -93,7 +93,7 @@ import {
 import { resolveRuntimeCwd } from "../utils/runtime-cwd.ts";
 import {
 	getCanonicalStatus as resolveCanonicalStatus,
-	getValidStatuses as resolveValidStatuses,
+	getTaskStatuses as resolveTaskStatuses,
 } from "../utils/status.ts";
 import { executeStatusCallback } from "../utils/status-callback.ts";
 import {
@@ -1202,7 +1202,7 @@ export class Core {
 		if (canonical) {
 			return canonical;
 		}
-		const validStatuses = await resolveValidStatuses(this);
+		const validStatuses = await resolveTaskStatuses(this);
 		throw new Error(`Invalid status: ${status}. Valid statuses are: ${validStatuses.join(", ")}`);
 	}
 
@@ -4335,7 +4335,17 @@ export class Core {
 		return moved !== null;
 	}
 
-	async promoteDraft(draftId: string, autoCommit?: boolean): Promise<boolean> {
+	/**
+	 * Turn a draft into a task with a new task ID. `status` chooses where the task starts, for example
+	 * Triage to submit the draft for triage; without it the task starts in the default status.
+	 */
+	async promoteDraft(draftId: string, autoCommit?: boolean, status?: string): Promise<boolean> {
+		const requestedStatus = status?.trim();
+		if (requestedStatus?.toLowerCase() === "draft") {
+			throw new Error("Promoting a draft requires a non-draft status.");
+		}
+		const targetStatus = requestedStatus ? await this.requireCanonicalStatus(requestedStatus) : undefined;
+
 		// Whole-file operation: filename binding decides which file is promoted, so resolution
 		// goes through the file resolver and frontmatter equivalence is not required.
 		const sourcePath = await this.fs.resolveDraftFilePath(draftId);
@@ -4357,9 +4367,10 @@ export class Core {
 				const config = await this.fs.loadConfig();
 				const newTaskId = await this.generateNextId(EntityType.Task, draft.parentTaskId);
 				const promotedStatus =
-					!draft.status || draft.status.trim().toLowerCase() === "draft"
+					targetStatus ??
+					(!draft.status || draft.status.trim().toLowerCase() === "draft"
 						? config?.defaultStatus || FALLBACK_STATUS
-						: draft.status;
+						: draft.status);
 
 				const promotedTask: Task = {
 					...draft,

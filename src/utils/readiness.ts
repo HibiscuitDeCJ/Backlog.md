@@ -1,6 +1,6 @@
 import type { Task } from "../types/index.ts";
 import { createTaskRecordIndex, type TaskDependencyRecord } from "./task-record-index.ts";
-import { isInitialStatus, isTerminalStatus } from "./terminal-status.ts";
+import { isInitialStatus, isTerminalStatus, isTriageStatus } from "./terminal-status.ts";
 
 export interface TaskReadiness {
 	/** Work can start now: the task is in its initial status and every dependency is resolved and completed. */
@@ -97,7 +97,8 @@ export function getTaskReadiness(task: Task, graph: ReadinessGraph): TaskReadine
 
 	const isBlocked = blockingDependencies.length > 0 || missingDependencies.length > 0;
 	return {
-		isReady: !isBlocked && isInitialStatus(task.status, graph.statuses),
+		// Triage holds work nobody has accepted yet, so it is never ready, even where a project configures it first.
+		isReady: !isBlocked && !isTriageStatus(task.status) && isInitialStatus(task.status, graph.statuses),
 		isBlocked,
 		blockingDependencies,
 		missingDependencies,
