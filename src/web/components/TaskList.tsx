@@ -3,7 +3,7 @@ import type { Task } from "../../types";
 import { sectionTasks, sortTasks } from "../../utils/task-sorting.ts";
 import { newestOpenQuestion } from "../../utils/task-questions.ts";
 import { findTopLevelTasks } from "../../utils/task-subtasks.ts";
-import { getTerminalStatus } from "../../utils/terminal-status.ts";
+import { getTerminalStatus, isTriageStatus } from "../../utils/terminal-status.ts";
 import {
 	readSubtaskLevel,
 	type SubtaskLevels,
@@ -37,6 +37,8 @@ interface TaskListProps {
 	 * the Status filter selects the final status; otherwise that group starts closed.
 	 */
 	finalGroupOpenByDefault: boolean;
+	/** Whether the Triage group is open until the person opens or closes it: while the Status filter selects Triage. */
+	triageGroupOpenByDefault?: boolean;
 	isLoading: boolean;
 	dateFormat?: string;
 	/**
@@ -52,8 +54,8 @@ interface TaskListProps {
 
 /**
  * The List layout of the Tasks page: one group per status and one row per task. Groups and their order come from
- * the shared task list functions, so the list matches `backlog task list --plain`: configured statuses in workflow
- * order, then any other status, and inside a group ordinal, then priority, then ID. A subtask whose parent is in the
+ * the shared task list functions, so the list matches `backlog task list --plain`: Triage, then configured statuses
+ * in workflow order, then any other status, and inside a group ordinal, then priority, then ID. A subtask whose parent is in the
  * same group is listed under that parent, which opens it in place; findTopLevelTasks decides which tasks those are.
  */
 export default function TaskList({
@@ -63,6 +65,7 @@ export default function TaskList({
 	priorities,
 	projects,
 	finalGroupOpenByDefault,
+	triageGroupOpenByDefault,
 	isLoading,
 	dateFormat,
 	showNewestOpenQuestion,
@@ -104,7 +107,10 @@ export default function TaskList({
 			{groups.map(({ status, tasks: groupTasks, topLevelTasks }, index) => {
 				const name = status ?? "";
 				const isFinal = name === finalStatus;
-				const isOpen = openByStatus[name] ?? (!isFinal || finalGroupOpenByDefault);
+				// Triage has its own page, so its group, listed first, starts closed and keeps accepted work in view.
+				const isOpen =
+					openByStatus[name] ??
+					(isTriageStatus(name) ? triageGroupOpenByDefault : !isFinal || finalGroupOpenByDefault);
 				const listId = `task-group-${index}`;
 				return (
 					<div key={name} className="border-t border-line-soft first:border-t-0">

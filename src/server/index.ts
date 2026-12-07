@@ -111,6 +111,7 @@ const projectPagePaths = [
 	"/tasks/*",
 	"/board",
 	"/board/*",
+	"/triage",
 	"/milestones",
 	"/drafts",
 	"/documentation",

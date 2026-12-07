@@ -8,6 +8,7 @@ import { type Task, type Document, type Decision } from '../../types';
 import type { TaskPresentation } from '../lib/task-links';
 import BrowserFrame from './BrowserFrame';
 import { needsFeedback } from '../../utils/task-questions';
+import { isTriageStatus } from '../../utils/terminal-status';
 
 interface LayoutProps {
 	pagePath: string;
@@ -74,6 +75,7 @@ export default function Layout({
 		<BrowserFrame navigation={drawer => <SideNavigation
 			taskCount={tasks.length}
 			feedbackCount={tasks.filter(task => task.source !== "archived" && needsFeedback(task)).length}
+			triageCount={tasks.filter(task => task.source !== "archived" && isTriageStatus(task.status)).length}
 			milestoneCount={milestoneCount}
 			docs={docs}
 			decisions={decisions}

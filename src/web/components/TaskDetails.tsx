@@ -31,6 +31,7 @@ import { getTaskTypeValues, resolveTaskTypeValue } from "../../utils/task-type-c
 import { formatReadinessBlockers } from "../../utils/readiness";
 import { buildTaskIdIndex, resolveTaskReference } from "../utils/task-id-links";
 import { summarizeSubtaskProgress } from "../../utils/task-subtasks.ts";
+import { withTriageStatus } from "../../utils/terminal-status.ts";
 import { createUnfilteredNesting, useSubtaskLevels } from "../lib/task-nesting.ts";
 import { type TaskPresentation, taskTextTarget, viewedFileOf } from "../lib/task-links.ts";
 import { useAddressBarLocation } from "../contexts/AddressBarLocationContext.tsx";
@@ -1481,7 +1482,8 @@ export default function TaskDetails({
     </fieldset>
   );
 
-  const statusValues = availableStatuses.length ? availableStatuses : DEFAULT_STATUSES;
+  // Triage is built in, so a task can be moved into it or out of it like into any configured status.
+  const statusValues = withTriageStatus(availableStatuses.length ? availableStatuses : DEFAULT_STATUSES);
   const statusChoices = statusValues.map((value) => ({ value, label: value }));
   const typeChoices = [
     { value: "", label: "No type" },

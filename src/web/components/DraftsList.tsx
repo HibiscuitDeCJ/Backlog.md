@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TRIAGE_STATUS } from "../../constants/index.ts";
 import type { Task } from "../../types";
 import { sortTasks } from "../../utils/task-sorting.ts";
 import { useBrowserAccess } from "../contexts/BrowserAccessContext";
@@ -27,7 +28,7 @@ interface DraftsListProps {
 
 /**
  * The Drafts page: every draft as a row in the look of a Tasks list row, in the order `backlog draft list` prints them
- * (priority, then ID), each with Promote to task. Drafts are not part of the task data App holds, so the page reads
+ * (priority, then ID), each with Promote to task and Submit to Triage. Drafts are not part of the task data App holds, so the page reads
  * them itself, and reads them again on every drafts-updated event, which App sends after each refresh.
  */
 export default function DraftsList({ onNewDraft, statuses, priorities, projects, dateFormat }: DraftsListProps) {
@@ -72,7 +73,9 @@ export default function DraftsList({ onNewDraft, statuses, priorities, projects,
 
 	const orderedDrafts = drafts === null ? [] : sortTasks(drafts, "priority", priorities);
 
-	const promoteDraft = async (draft: Task) => {
+	// Promote to task makes the draft a task in the first workflow status; Submit to Triage makes it a task in the
+	// built-in Triage status, where it waits for someone to accept it (decision-2).
+	const promoteDraft = async (draft: Task, target: "task" | "triage" = "task") => {
 		if (promotionInFlight.current) return;
 		promotionInFlight.current = true;
 		setIsPromoting(true);
@@ -82,7 +85,8 @@ export default function DraftsList({ onNewDraft, statuses, priorities, projects,
 		const index = orderedDrafts.findIndex((item) => item.id === draft.id);
 		const neighbor = orderedDrafts[index + 1] ?? orderedDrafts[index - 1];
 		try {
-			await apiClient.promoteDraft(draft.id);
+			if (target === "triage") await apiClient.updateTask(draft.id, { status: TRIAGE_STATUS });
+			else await apiClient.promoteDraft(draft.id);
 			// The draft is a task now, so the next read no longer lists it.
 			await loadDrafts();
 			(neighbor ? promoteButtons.current.get(neighbor.id) : newDraftButton.current)?.focus();
@@ -172,7 +176,7 @@ interface DraftRowProps {
 	promoteButtonRef: (button: HTMLButtonElement | null) => void;
 	/** Opens the draft on a click elsewhere on its row; the row's title is a link that opens it by itself. */
 	onOpen: (draft: Task) => void;
-	onPromote: (draft: Task) => void;
+	onPromote: (draft: Task, target?: "task" | "triage") => void;
 }
 
 /**
@@ -284,6 +288,18 @@ function DraftRowDetails({
 				className="ml-auto inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-[6px] px-1.5 text-xs font-medium text-ink-2 transition-colors duration-200 hover:bg-line hover:text-ink focus-ring aria-disabled:opacity-50"
 			>
 				Promote to task
+				<span className="sr-only"> {draft.id}</span>
+			</button>
+			<button
+				type="button"
+				aria-disabled={isPromoting || undefined}
+				onClick={(event) => {
+					event.stopPropagation();
+					onPromote(draft, "triage");
+				}}
+				className="inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-[6px] px-1.5 text-xs font-medium text-ink-2 transition-colors duration-200 hover:bg-line hover:text-ink focus-ring aria-disabled:opacity-50"
+			>
+				Submit to Triage
 				<span className="sr-only"> {draft.id}</span>
 			</button>
 		</div>
