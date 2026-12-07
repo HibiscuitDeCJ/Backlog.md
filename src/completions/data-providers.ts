@@ -4,6 +4,7 @@ import { documentSelector } from "../utils/document-id.ts";
 import { getPriorityValues } from "../utils/priority-config.ts";
 import { getProjectValues } from "../utils/project-config.ts";
 import { getTaskTypeValues } from "../utils/task-type-config.ts";
+import { withTriageStatus } from "../utils/terminal-status.ts";
 
 type CoreCallback<T> = (core: Core) => Promise<T>;
 
@@ -44,10 +45,10 @@ export async function getArchivedTaskIds(): Promise<string[]> {
 }
 
 /**
- * Get configured status values
+ * Get the status values a task can take: the built-in Triage status and the configured statuses
  */
 export async function getStatuses(): Promise<string[]> {
-	return await withCore(async (core) => {
+	const statuses = await withCore(async (core) => {
 		const config: BacklogConfig | null = await core.filesystem.loadConfig();
 		const statuses = config?.statuses;
 		if (Array.isArray(statuses) && statuses.length > 0) {
@@ -55,6 +56,7 @@ export async function getStatuses(): Promise<string[]> {
 		}
 		return getDefaultStatuses();
 	}, getDefaultStatuses());
+	return withTriageStatus(statuses);
 }
 
 /**

@@ -46,4 +46,10 @@ Restore (`backlog task restore {{TASK_ID:123}}`) moves an archived task back to 
 
 Deleting a task takes two steps: archive it, then run `backlog task delete {{TASK_ID:123}}`. Delete permanently removes the archived task and releases its ID once no other branch or worktree still holds the task. It removes the dependencies and references other tasks and drafts hold to it and names the tasks and drafts it changed. A task whose subtasks still exist, as tasks or as drafts, is not deleted.
 
+### Triage
+
+Triage is a built-in status, like Draft, for submitted work a maintainer has not yet decided to do. It is not part of the configured workflow: Triage tasks have task IDs and appear in lists and search, but they are never ready and never form a board column. Submit a draft with `backlog draft promote 3 --status Triage` or create a task with `-s Triage`. Accept a task by moving it to a workflow status with `backlog task edit {{TASK_ID:123}} -s "<status>"`; decline it with `backlog task archive {{TASK_ID:123}}`.
+
+Record triage outcomes in ordinary fields, independent of the status: missing information as an open question (`backlog task ask`), who does the work as the assignee, bug or enhancement as the task type. Do not add triage labels.
+
 Use the CLI for Backlog changes. Never edit task, draft, document, decision, or milestone markdown files directly; commands preserve metadata, relationships, and history.

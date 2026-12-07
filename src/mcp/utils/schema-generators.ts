@@ -3,6 +3,7 @@ import type { BacklogConfig } from "../../types/index.ts";
 import { getPriorityLabels } from "../../utils/priority-config.ts";
 import { getProjectValues } from "../../utils/project-config.ts";
 import { getTaskTypeValues } from "../../utils/task-type-config.ts";
+import { withTriageStatus } from "../../utils/terminal-status.ts";
 import type { JsonSchema } from "../validation/validators.ts";
 
 /**
@@ -11,7 +12,7 @@ import type { JsonSchema } from "../validation/validators.ts";
 export function getStatusFieldEnumValues(config: Pick<BacklogConfig, "statuses">): string[] {
 	const configuredStatuses =
 		config.statuses && config.statuses.length > 0 ? [...config.statuses] : [...DEFAULT_STATUSES];
-	const normalizedStatuses = configuredStatuses.map((status) => status.trim());
+	const normalizedStatuses = withTriageStatus(configuredStatuses.map((status) => status.trim()));
 	const hasDraft = normalizedStatuses.some((status) => status.toLowerCase() === "draft");
 	return hasDraft ? normalizedStatuses : ["Draft", ...normalizedStatuses];
 }

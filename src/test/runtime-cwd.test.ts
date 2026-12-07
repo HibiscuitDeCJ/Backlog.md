@@ -114,14 +114,14 @@ describe("resolveRuntimeCwd", () => {
 			process.env[BACKLOG_CWD_ENV] = nestedDir;
 
 			expect(await getTaskIds()).toEqual([]);
-			expect(await getStatuses()).toEqual(["To Do", "In Progress", "Done"]);
+			expect(await getStatuses()).toEqual(["Triage", "To Do", "In Progress", "Done"]);
 		});
 
 		it("degrades to static fallbacks when BACKLOG_CWD is invalid", async () => {
 			process.env[BACKLOG_CWD_ENV] = join(testDir, "missing");
 
 			expect(await getTaskIds()).toEqual([]);
-			expect(await getStatuses()).toEqual(["To Do", "In Progress", "Done"]);
+			expect(await getStatuses()).toEqual(["Triage", "To Do", "In Progress", "Done"]);
 		});
 	});
 });

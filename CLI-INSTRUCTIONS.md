@@ -325,6 +325,28 @@ Find tasks, documents, and decisions across your entire backlog with fuzzy searc
 | Draft flow  | `backlog draft create "Spike GraphQL"` → `backlog draft promote 3.1` |
 | Demote to draft| `backlog task demote <id>` |
 
+## Triage Workflow
+
+Triage is a built-in status, like Draft, for submitted work that waits for a maintainer to decide whether it will be done. Every project has it without configuration. Triage tasks have task IDs and appear in `task list` and search, but they are never ready and never form a board column.
+
+| Action | Example |
+|--------|---------|
+| Submit a draft for triage | `backlog draft promote 3 --status Triage` |
+| Report work straight into triage | `backlog task create "Crash on startup" -s Triage` |
+| See what waits for triage | `backlog task list --status Triage --plain` |
+| Accept | `backlog task edit 12 -s "To Do"` (any workflow status) |
+| Decline | `backlog task archive 12` |
+
+Triage outcomes are ordinary task fields, so nothing ties them to the status:
+
+| Outcome | Backlog field |
+|---------|---------------|
+| needs triage | status Triage |
+| needs more information | an open question: `backlog task ask 12 "Which version?"`; the task stays in Triage |
+| ready for an agent or for a person | the assignee |
+| bug or enhancement | the task type: `--type bug` |
+| will not be done | archive the task |
+
 ## Dependency Management
 
 Manage task dependencies to express execution order:

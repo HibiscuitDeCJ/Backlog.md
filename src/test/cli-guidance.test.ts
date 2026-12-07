@@ -252,9 +252,9 @@ describe("CLI Integration", () => {
 			const editHelp = await $`bun ${CLI_PATH} task edit --help`.cwd(outsideDir).env(env).text();
 
 			expect(overview).toContain("backlog task view FEAT-123 --plain");
-			expect(createHelp).toContain("status: one of configured statuses: Draft, Ready, Review, Closed");
+			expect(createHelp).toContain("status: one of configured statuses: Draft, Triage, Ready, Review, Closed");
 			expect(createHelp).toContain('backlog task create -p FEAT-1 "Add tests"');
-			expect(editHelp).toContain("status: one of configured statuses: Ready, Review, Closed");
+			expect(editHelp).toContain("status: one of configured statuses: Triage, Ready, Review, Closed");
 			expect(editHelp).toContain('backlog task edit FEAT-1 --status "<active status>" -a @sara');
 			for (const output of [overview, createHelp, editHelp]) {
 				expect(output).not.toContain("BACK-");
@@ -326,7 +326,7 @@ describe("CLI Integration", () => {
 
 			expect(createHelp).toContain("title: String");
 			expect(createHelp).toContain("description: Markdown");
-			expect(createHelp).toContain("status: one of configured statuses: Draft, To Do, In Progress, Done");
+			expect(createHelp).toContain("status: one of configured statuses: Draft, Triage, To Do, In Progress, Done");
 			expect(createHelp).toContain("priority: one of configured priorities: High, Medium, Low");
 			expect(createHelp).toContain("ordinal: Integer");
 			expect(createHelpCompact).toContain(
@@ -344,8 +344,8 @@ describe("CLI Integration", () => {
 			expect(createHelp).toContain(
 				"plan: Markdown - Only for already-started work created directly in a configured active status (for example, In Progress)",
 			);
-			expect(listHelp).toContain("status: one or more of configured statuses: To Do, In Progress, Done");
-			expect(listHelp).not.toContain("status: one of configured statuses: Draft, To Do, In Progress, Done");
+			expect(listHelp).toContain("status: one or more of configured statuses: Triage, To Do, In Progress, Done");
+			expect(listHelp).not.toContain("status: one of configured statuses: Draft, Triage, To Do, In Progress, Done");
 			expect(listHelp).toContain("priority: one of configured priorities: High, Medium, Low");
 			expect(listHelp).toContain("labels: Comma-separated strings");
 			expect(listHelp).toContain("search: String");
@@ -353,8 +353,8 @@ describe("CLI Integration", () => {
 			expect(listHelp).toContain("sort: one of: priority, id, ordinal");
 			expect(listHelp).toContain('backlog task list --labels frontend,bug --search "login" --limit 10 --plain');
 			expect(editHelp).toContain("taskIds: Task IDs");
-			expect(editHelp).toContain("status: one of configured statuses: To Do, In Progress, Done");
-			expect(editHelp).not.toContain("status: one of configured statuses: Draft, To Do, In Progress, Done");
+			expect(editHelp).toContain("status: one of configured statuses: Triage, To Do, In Progress, Done");
+			expect(editHelp).not.toContain("status: one of configured statuses: Draft, Triage, To Do, In Progress, Done");
 			expect(editHelp).toContain(
 				"assignee: Comma-separated strings - Replace all assignees; repeat -a or use @name1,@name2",
 			);
@@ -472,12 +472,12 @@ describe("CLI Integration", () => {
 			const searchHelp = await $`bun ${CLI_PATH} search --help`.cwd(TEST_DIR).text();
 			const editHelp = await $`bun ${CLI_PATH} task edit --help`.cwd(TEST_DIR).text();
 
-			expect(createHelp).toContain("status: one of configured statuses: Draft, Ready, Review, Closed");
-			expect(listHelp).toContain("status: one or more of configured statuses: Ready, Review, Closed");
-			expect(searchHelp).toContain("status: one or more of configured statuses: Ready, Review, Closed");
-			expect(editHelp).toContain("status: one of configured statuses: Ready, Review, Closed");
+			expect(createHelp).toContain("status: one of configured statuses: Draft, Triage, Ready, Review, Closed");
+			expect(listHelp).toContain("status: one or more of configured statuses: Triage, Ready, Review, Closed");
+			expect(searchHelp).toContain("status: one or more of configured statuses: Triage, Ready, Review, Closed");
+			expect(editHelp).toContain("status: one of configured statuses: Triage, Ready, Review, Closed");
 			for (const output of [listHelp, searchHelp, editHelp]) {
-				expect(output).not.toContain("status: one of configured statuses: Draft, Ready, Review, Closed");
+				expect(output).not.toContain("status: one of configured statuses: Draft, Triage, Ready, Review, Closed");
 			}
 		});
 
@@ -493,8 +493,8 @@ describe("CLI Integration", () => {
 			expect(configHelp).toContain("key: one of: defaultEditor, projectName, defaultAssignee, defaultStatus");
 			expect(configHelp).toContain("value: String");
 			expect(searchHelp).toContain("type: one or more of: task, document, decision");
-			expect(searchHelp).toContain("status: one or more of configured statuses: To Do, In Progress, Done");
-			expect(searchHelp).not.toContain("status: one of configured statuses: Draft, To Do, In Progress, Done");
+			expect(searchHelp).toContain("status: one or more of configured statuses: Triage, To Do, In Progress, Done");
+			expect(searchHelp).not.toContain("status: one of configured statuses: Draft, Triage, To Do, In Progress, Done");
 			expect(searchHelp).toContain("priority: one of configured priorities: High, Medium, Low");
 			expect(searchHelp).toContain("modified-file: Project-root-relative path");
 			expect(cleanupHelp).toContain("Writes:");

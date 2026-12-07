@@ -64,6 +64,11 @@ export const DEFAULT_DECISION_STATUSES = ["proposed", "accepted", "rejected", "s
 export const FALLBACK_STATUS = "To Do";
 
 /**
+ * Built-in status for submitted tasks that wait for triage. Like Draft, it is not part of the configured workflow.
+ */
+export const TRIAGE_STATUS = "Triage";
+
+/**
  * Default task types, used when no `types` are configured
  */
 export const DEFAULT_TASK_TYPES = ["bug", "feature", "enhancement", "task", "chore", "docs", "spike"] as const;
