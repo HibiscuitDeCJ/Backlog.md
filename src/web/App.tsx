@@ -8,6 +8,7 @@ import DecisionDetail from './components/DecisionDetail';
 import DecisionLog from './components/DecisionLog';
 import { getDecisionStatusValues } from '../utils/decision-status';
 import DraftsList from './components/DraftsList';
+import TriagePage from './components/TriagePage';
 import Settings from './components/Settings';
 import Statistics from './components/Statistics';
 import MilestonesPage from './components/MilestonesPage';
@@ -690,6 +691,21 @@ export function AppContent({ overviewTask = false, onDependencyCleanup }: { over
       <Route path="board/*" element={invalidTaskLink} />
       <Route path="tasks" element={tasksPage('list')} />
       <Route path="tasks/*" element={invalidTaskLink} />
+      <Route
+        path="triage"
+        element={
+          <TriagePage
+            tasks={tasksPageTasks}
+            statuses={statuses}
+            priorities={config?.priorities}
+            projects={availableProjects}
+            isLoading={isLoading}
+            loadError={loadError}
+            dateFormat={config?.dateFormat}
+            onRefreshData={refreshData}
+          />
+        }
+      />
       <Route path="statistics" element={<Statistics statuses={statuses} priorities={config?.priorities} isLoading={isLoading} dateFormat={config?.dateFormat} />} />
     </>
   );

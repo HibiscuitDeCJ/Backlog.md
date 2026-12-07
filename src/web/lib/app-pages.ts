@@ -8,6 +8,7 @@ import { taskLayoutOfPath } from "./task-view.ts";
 export const APP_PAGES = {
 	// The Tasks page is at /tasks in the List layout and at /board in the Board layout (task-view.ts).
 	tasks: { path: "/tasks", label: "Tasks" },
+	triage: { path: "/triage", label: "Triage" },
 	milestones: { path: "/milestones", label: "Milestones" },
 	drafts: { path: "/drafts", label: "Drafts" },
 	statistics: { path: "/statistics", label: "Statistics" },

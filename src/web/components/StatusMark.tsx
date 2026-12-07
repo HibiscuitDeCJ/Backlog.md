@@ -1,4 +1,4 @@
-import { createStatusResolver } from "../../utils/terminal-status.ts";
+import { createStatusResolver, isTriageStatus } from "../../utils/terminal-status.ts";
 
 interface StatusMarkProps {
 	status: string;
@@ -11,7 +11,8 @@ interface StatusMarkProps {
 /**
  * The status of a task as a ring that fills with the position of the status in the configured workflow: an empty
  * ring for the first status, a teal pie for the statuses in between, a check for the final status, and a dashed
- * ring for a status that is not configured. The shape, not the color, tells the states apart.
+ * ring for a status that is not configured. Triage, which waits for a person to accept the task, is a ring around a
+ * dot in the color of waiting for a person, configured or not. The shape, not the color, tells the states apart.
  */
 export default function StatusMark({ status, statuses, decorative = false }: StatusMarkProps) {
 	const position = statuses.indexOf(createStatusResolver(statuses)(status));
@@ -21,7 +22,12 @@ export default function StatusMark({ status, statuses, decorative = false }: Sta
 	return (
 		<span className="inline-flex size-3.5 shrink-0" {...accessibilityProps}>
 			<svg viewBox="0 0 14 14" className="size-3.5" aria-hidden="true">
-				{position === -1 ? (
+				{isTriageStatus(status) ? (
+					<>
+						<circle cx="7" cy="7" r="6" fill="none" strokeWidth="1.5" className="stroke-you" />
+						<circle cx="7" cy="7" r="2.25" className="fill-you" />
+					</>
+				) : position === -1 ? (
 					<circle cx="7" cy="7" r="6" fill="none" strokeWidth="1.5" strokeDasharray="2.4 1.8" className="stroke-ink-3" />
 				) : position === finalPosition ? (
 					<>

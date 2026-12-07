@@ -45,6 +45,11 @@ const Icons = {
 		</svg>
 	),
 	Feedback: () => <OpenQuestionsIcon className="w-4 h-4" />,
+	Triage: () => (
+		<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+		</svg>
+	),
 	Draft: () => (
 		<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 			<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -146,6 +151,8 @@ const navItemClass = (isActive: boolean) =>
 interface SideNavigationProps {
 	taskCount?: number;
 	feedbackCount?: number;
+	/** The tasks in the built-in Triage status. */
+	triageCount?: number;
 	milestoneCount?: number;
 	docs?: Document[];
 	decisions?: Decision[];
@@ -160,6 +167,7 @@ interface SideNavigationProps {
 const SideNavigation = memo(function SideNavigation({ 
 	taskCount = 0,
 	feedbackCount = 0,
+	triageCount = 0,
 	milestoneCount,
 	docs = [],
 	decisions = [],
@@ -235,6 +243,7 @@ const SideNavigation = memo(function SideNavigation({
 	const pageLinks: Array<{ path: string; label: string; Icon: ComponentType; visible: boolean; count?: ReactNode }> = [
 		{ path: tasksPath, label: APP_PAGES.tasks.label, Icon: Icons.Tasks, visible: sections.tasks, count: countBadge(taskCount, 'task') },
 		{ path: feedbackPath, label: "Needs feedback", Icon: Icons.Feedback, visible: sections.tasks, count: countBadge(feedbackCount, "tasks needing feedback") },
+		{ ...APP_PAGES.triage, Icon: Icons.Triage, visible: sections.tasks, count: countBadge(triageCount, "tasks in triage") },
 		...(isCollapsed && !inWorkspace ? [draftLink, milestoneLink] : [milestoneLink, draftLink]),
 		{ ...APP_PAGES.documents, Icon: Icons.DocumentPage, visible: sections.docs, count: countBadge(docs.length, 'document') },
 		{ ...APP_PAGES.decisions, Icon: Icons.Decision, visible: sections.decisions, count: countBadge(decisions.length, 'decision') },

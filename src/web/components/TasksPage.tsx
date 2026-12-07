@@ -5,7 +5,7 @@ import { collectAvailableLabels } from "../../utils/label-filter.ts";
 import { resolveTaskById } from "../../utils/task-id.ts";
 import { applyTaskFilters, createTaskSearchIndex } from "../../utils/task-search.ts";
 import { createTaskHierarchy } from "../../utils/task-subtasks.ts";
-import { isTerminalStatus } from "../../utils/terminal-status.ts";
+import { isTerminalStatus, isTriageStatus, withTriageStatus } from "../../utils/terminal-status.ts";
 import { useAddressBarLocation } from "../contexts/AddressBarLocationContext.tsx";
 import { useBrowserAccess } from "../contexts/BrowserAccessContext";
 import { APP_PAGES } from "../lib/app-pages.ts";
@@ -102,9 +102,16 @@ export default function TasksPage({
 	// own location, so a write would replace the task's address and close it. The page tidies its query once it is the
 	// page again.
 	const isBeneathTask = taskRouteOf(useAddressBarLocation()) !== null;
+	// The Status filter also offers the built-in Triage status, which no project has to configure.
+	const filterStatuses = useMemo(() => withTriageStatus(statuses), [statuses]);
 	const choices = useMemo(
-		() => ({ statuses, types: availableTypes, projects: availableProjects, priorities: availablePriorities }),
-		[statuses, availableTypes, availableProjects, availablePriorities],
+		() => ({
+			statuses: filterStatuses,
+			types: availableTypes,
+			projects: availableProjects,
+			priorities: availablePriorities,
+		}),
+		[filterStatuses, availableTypes, availableProjects, availablePriorities],
 	);
 	const filters = useMemo(() => readTaskFilters(searchParams, choices), [searchParams, choices]);
 	const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
@@ -250,7 +257,7 @@ export default function TasksPage({
 							id={FILTER_PANEL_ID}
 							filters={filters}
 							onChange={changeFilters}
-							statuses={statuses}
+							statuses={filterStatuses}
 							assignees={assignees}
 							labels={labels}
 							types={availableTypes}
@@ -294,6 +301,7 @@ export default function TasksPage({
 									priorities={availablePriorities}
 									projects={availableProjects}
 									finalGroupOpenByDefault={filters.statuses.some((status) => isTerminalStatus(status, statuses))}
+									triageGroupOpenByDefault={filters.statuses.some(isTriageStatus)}
 									isLoading={isLoading}
 									dateFormat={dateFormat}
 									showNewestOpenQuestion={filters.needsFeedback}

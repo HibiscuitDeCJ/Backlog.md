@@ -310,7 +310,7 @@ describe("Task view status field", () => {
 		expect(statusRow?.nextElementSibling?.textContent).toBe("Draft");
 	});
 
-	it("offers only the configured statuses for a task", async () => {
+	it("offers the built-in Triage status and the configured statuses for a task", async () => {
 		serveStatuses();
 		const container = await renderPage({
 			id: "TASK-1",
@@ -323,7 +323,7 @@ describe("Task view status field", () => {
 		});
 
 		const { options, selected, disabled } = statusField(container);
-		expect(options).toEqual(["To Do", "In Progress", "Done"]);
+		expect(options).toEqual(["Triage", "To Do", "In Progress", "Done"]);
 		expect(selected).toBe("To Do");
 		expect(disabled).toBe(false);
 	});
