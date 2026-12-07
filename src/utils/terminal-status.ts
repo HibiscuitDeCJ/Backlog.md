@@ -11,14 +11,17 @@ function normalizeStatusForComparison(status: string | null | undefined): string
 	return (status ?? "").trim().toLowerCase();
 }
 
+/** True for the built-in Triage status, in any spelling, whether or not the project also configures it. */
+export function isTriageStatus(status: string | null | undefined): boolean {
+	return normalizeStatusForComparison(status) === normalizeStatusForComparison(TRIAGE_STATUS);
+}
+
 /**
  * The statuses a task can take: the built-in Triage status, unless the project already configures it,
  * followed by the configured workflow statuses.
  */
 export function withTriageStatus(statuses: readonly string[]): string[] {
-	const configuresTriage = statuses.some(
-		(status) => normalizeStatusForComparison(status) === normalizeStatusForComparison(TRIAGE_STATUS),
-	);
+	const configuresTriage = statuses.some(isTriageStatus);
 	return configuresTriage ? [...statuses] : [TRIAGE_STATUS, ...statuses];
 }
 
